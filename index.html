@@ -1,0 +1,47 @@
+<!DOCTYPE html><html lang="zh-Hant-TW"><head><meta charset="utf-8"><meta name="robots" content="noindex,nofollow"><meta name="viewport" content="width=device-width,initial-scale=1"><title>華語疊字使用問卷</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f6f6f4;color:#1b1b1b;font:17px/1.7 "Microsoft JhengHei","PingFang TC","Noto Sans TC",sans-serif}
+main{max-width:680px;margin:auto;padding:20px 16px 110px}h1{font-size:24px;margin:8px 0}h2{font-size:19px;margin:28px 0 6px}
+.box,fieldset{background:#fff;border:1px solid #ddd;border-radius:10px;padding:14px 16px;margin:12px 0}
+legend{font-size:27px;font-weight:700;padding:0 6px}legend small{font-size:14px;font-weight:400;color:#666;margin-right:8px}
+label.o{display:flex;gap:10px;align-items:flex-start;padding:8px 6px;border-radius:8px;cursor:pointer}label.o:has(:checked){background:#e3eefb}
+input[type=radio]{width:20px;height:20px;margin:5px 0 0;flex:none}input[type=text],select,textarea{font:inherit;width:100%;padding:8px;border:1px solid #aaa;border-radius:6px}
+label.o small{color:#666;font-size:14px}.miss{border:2px solid #c0392b}button{font:inherit;padding:10px 18px;border-radius:8px;border:1px solid #1f5fa8;background:#1f5fa8;color:#fff;margin:4px}button.s{background:#fff;color:#1f5fa8}
+#bar{position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:1px solid #ccc;padding:8px;text-align:center}table{border-collapse:collapse}td{padding:3px 10px 3px 0;vertical-align:top}
+</style></head><body><main id="m">
+<h1>華語疊字使用問卷</h1>
+<p>謝謝你幫忙。下面有 64 個把同一個字寫兩次的疊字。請依<b>你自己平常說話、寫字的習慣</b>，選出最符合的一項。沒有標準答案，憑直覺回答就好。</p>
+<div class="box"><b>四個選項</b><table>
+<tr><td><b>會用</b></td><td>一般情況就會說或寫。後面加「的、地、看」才順也算。<br>例：爸爸、說說、紅紅的</td></tr>
+<tr><td><b>只在固定說法裡</b></td><td>只出現在成語或固定詞組，不會拿出來單獨用。<br>例：山山（山山水水）</td></tr>
+<tr><td><b>只在撒嬌或兒語</b></td><td>只有對小孩、寵物說話或裝可愛時才用。<br>例：車車</td></tr>
+<tr><td><b>不會用</b></td><td>例：桌桌</td></tr></table>
+<p style="margin-bottom:0">人名、暱稱、店名、角色名<b>不算</b>。請不要上網查，也不要和別人討論。</p></div>
+<h2>基本資料</h2><div class="box"><p>代號（請不要寫姓名）<input type="text" id="pid" maxlength="20" autocomplete="off"></p>
+<p>你從小主要在臺灣長大，而且華語（國語）是母語嗎？<select id="tw"><option value=""></option><option>是</option><option>否</option></select></p>
+<p>你學過日語嗎？<select id="jp"><option value=""></option><option>沒學過</option><option>學過一點</option><option>學到中級以上</option></select></p></div>
+<h2>64 個疊字</h2><form id="f"></form>
+<h2>其他想說的（可不填）</h2><textarea id="note" rows="3" placeholder="例如：某個詞要看情況、某個詞拿不定主意"></textarea>
+<p><button id="done" type="button">完成</button></p><div id="out"></div></main><div id="bar"></div>
+<script>
+"use strict";
+const X=["伯", "似", "低", "信", "偏", "停", "傘", "剛", "勝", "危", "厚", "叔", "問", "坐", "塔", "妹", "始", "客", "帽", "庭", "建", "弟", "忘", "怒", "想", "慢", "成", "抱", "排", "推", "敗", "暖", "林", "根", "求", "決", "湖", "球", "異", "看", "知", "短", "硬", "移", "笑", "算", "紙", "統", "聞", "臭", "至", "舌", "試", "詩", "談", "走", "軟", "逃", "通", "針", "銀", "銅", "降", "難"],O=["會用","只在固定說法裡","只在撒嬌或兒語","不會用"],D=["會用<small>（後面加「的、地、看」才順也算）</small>",...O.slice(1)],KEY="yy_survey_v2",$=i=>document.getElementById(i);
+let st={};try{st=JSON.parse(localStorage.getItem(KEY))||{}}catch(e){}
+if(!st.order){const a=X.slice();for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}st={order:a,ans:{},started:new Date().toISOString()}}
+const save=()=>{for(const k of ["pid","tw","jp","note"])st[k]=$(k).value;try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}};
+$("f").innerHTML=st.order.map((x,i)=>`<fieldset id="q_${x}"><legend><small>${i+1}</small>${x}${x}</legend>${D.map((o,k)=>`<label class="o"><input type="radio" name="${x}" value="${k+1}" ${st.ans[x]==k+1?"checked":""}><span>${o}</span></label>`).join("")}</fieldset>`).join("");
+for(const k of ["pid","tw","jp","note"]){$(k).value=st[k]||"";$(k).addEventListener("input",save)}
+const bar=()=>{$("bar").textContent=`已回答 ${Object.keys(st.ans).length} / 64`};bar();
+$("f").addEventListener("change",e=>{st.ans[e.target.name]=+e.target.value;$("q_"+e.target.name).classList.remove("miss");$("out").innerHTML="";save();bar()});
+$("done").onclick=()=>{save();const miss=[...["pid","tw","jp"].filter(k=>!$(k).value.trim()).map($),...st.order.filter(x=>!st.ans[x]).map(x=>$("q_"+x))];
+  document.querySelectorAll(".miss").forEach(e=>e.classList.remove("miss"));
+  if(miss.length){miss.forEach(e=>e.classList.add("miss"));miss[0].scrollIntoView({block:"center"});$("bar").textContent=`還有 ${miss.length} 處沒填（紅框）`;return}
+  const q=v=>`"${String(v??"").replace(/"/g,'""').replace(/\r?\n/g," ")}"`,end=new Date().toISOString();
+  const csv=["pid,tw,jp,pos,x,item,ans,label,started,ended,note",...st.order.map((x,i)=>[st.pid,st.tw,st.jp,i+1,x,x+x,st.ans[x],O[st.ans[x]-1],st.started,end,st.note].map(q).join(","))].join("\r\n");
+  const txt=`疊字問卷\n代號：${st.pid}｜臺灣華語母語：${st.tw}｜日語：${st.jp}\n`+O.map((o,k)=>`【${o}】`+st.order.filter(x=>st.ans[x]===k+1).map(x=>x+x).join("、")).join("\n")+`\n備註：${st.note||"無"}`;
+  window.RESULT={csv,txt};
+  $("out").innerHTML=`<div class="box"><b>填完了，謝謝你！</b><p>請用其中一種方式把結果傳回來：</p><button type="button" id="cp">複製結果文字</button><button type="button" class="s" id="dl">下載 CSV</button><p id="msg"></p><textarea id="t" rows="9" readonly></textarea></div>`;
+  $("t").value=txt;$("out").scrollIntoView();
+  $("cp").onclick=async()=>{let ok=false;try{await navigator.clipboard.writeText(txt);ok=true}catch(e){$("t").select();try{ok=document.execCommand("copy")}catch(e2){}}$("msg").textContent=ok?"已複製，可以貼到訊息裡傳回。":"無法自動複製，請長按下面的文字全選複製。"};
+  $("dl").onclick=()=>{const a=document.createElement("a");a.href=URL.createObjectURL(new Blob(["\ufeff"+csv],{type:"text/csv"}));a.download=`疊字問卷_${st.pid.replace(/[\\/:*?"<>|]/g,"_")}.csv`;a.click()}};
+</script></body></html>
